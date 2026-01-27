@@ -1,20 +1,44 @@
 # Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+Innovatek 2026 Speech to Text es un sistema avanzado de reconocimiento de voz diseñado para convertir el lenguaje hablado en texto escrito con alta precisión. Este proyecto tiene como objetivo proporcionar una solución robusta y eficiente para transcribir audio en tiempo real soportando múltiples idiomas.
+
+## Key Features
+- Reconocimiento de voz en tiempo real
+- Alta calidad de transcripcion en stream
 
 # Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+## Prerequisites
+- Node v22.21
+- Microfono (para transcripcion en tiempo real)
+- Credenciales o key´s de azure speech
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## Proceso de instalacion
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+1. Clonar el repositorio:
+```bash
+git clone https://github.com/yourusername/Innovatek_2026_speechToText.git
+cd Innovatek_2026_speechToText
+```
+
+2. Instalar dependencias:
+```bash
+npm install
+```
+
+3. Copiar env y configurar
+```bash
+cp .env.template .env
+```
+
+4. Ejecutar:
+```bash
+npm run dev
+```
+
+Podras verlo en el puerto designado en el archivo .env o por defecto el front se ejecuta en el puerto 3000
+
+## Software dependencies
+"axios": "^1.13.3",
+"express": "^5.2.1",
+"microsoft-cognitiveservices-speech-sdk": "^1.47.0",
+"ws": "^8.14.2"
