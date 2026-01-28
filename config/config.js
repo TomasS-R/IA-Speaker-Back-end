@@ -7,6 +7,13 @@ const enable_realtime_summary = process.env.ENABLE_REALTIME_SUMMARY === 'true';
 const real_time_summary_interval = parseInt(process.env.REALTIME_SUMMARY_INTERVAL || '60000'); // 60 segundos por defecto
 const ai_summary_endpoint = process.env.AI_SUMMARY_ENDPOINT || 'http://localhost:8000/summarize';
 
+// Configuración de OpenAI
+const openai_api_key = process.env.OPENAI_API_KEY;
+const openai_base_url = process.env.OPENAI_BASE_URL;
+const openai_model = process.env.OPENAI_MODEL || 'gpt-4o';
+const openai_api_version = process.env.OPENAI_API_VERSION;
+const openai_deployment = process.env.OPENAI_DEPLOYMENT;
+
 export default {
     FRONT_PORT,
     PORT,
@@ -15,5 +22,10 @@ export default {
     enable_ai_summary,
     enable_realtime_summary,
     real_time_summary_interval,
-    ai_summary_endpoint
+    ai_summary_endpoint,
+    openai_api_key,
+    openai_base_url,
+    openai_model,
+    openai_api_version,
+    openai_deployment
 };

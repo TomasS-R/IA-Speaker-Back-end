@@ -1,6 +1,7 @@
 {
   "name": "package",
   "version": "1.0.0",
+  "type": "module",
   "description": "innovatek proyecto",
   "main": "speech_transcript.js",
   "scripts": {
@@ -15,9 +16,11 @@
   "author": "Tomás Saint Romain",
   "license": "ISC",
   "dependencies": {
+    "@azure/communication-email": "^1.1.0",
     "axios": "^1.13.3",
     "express": "^5.2.1",
     "microsoft-cognitiveservices-speech-sdk": "^1.47.0",
+    "openai": "^6.16.0",
     "ws": "^8.14.2"
   },
   "devDependencies": {
