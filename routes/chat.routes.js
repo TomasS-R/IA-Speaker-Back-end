@@ -24,6 +24,75 @@ const router = express.Router();
 router.get('/session', sessionController.getCurrentSession);
 
 /**
+ * POST /api/v1/session/pause
+ * Endpoint para pausar una sesión activa sin finalizarla
+ * 
+ * Body:
+ * {
+ *   "sessionId": "string"  // ID de la sesión a pausar
+ * }
+ * 
+ * Response:
+ * {
+ *   "success": boolean,
+ *   "sessionId": "string",
+ *   "state": "paused",
+ *   "pauseCount": number,
+ *   "message": "string"
+ * }
+ */
+router.post('/session/pause', sessionController.pauseSession);
+
+/**
+ * POST /api/v1/session/resume
+ * Endpoint para reanudar una sesión pausada
+ * 
+ * Body:
+ * {
+ *   "sessionId": "string"  // ID de la sesión a reanudar
+ * }
+ * 
+ * Response:
+ * {
+ *   "success": boolean,
+ *   "sessionId": "string",
+ *   "state": "paused",
+ *   "message": "string",
+ *   "websocketUrl": "string",
+ *   "transcriptionSegments": number
+ * }
+ */
+router.post('/session/resume', sessionController.resumeSession);
+
+/**
+ * POST /api/v1/session/finalize
+ * Endpoint para finalizar definitivamente una sesión
+ * 
+ * Body:
+ * {
+ *   "sessionId": "string"  // ID de la sesión a finalizar
+ * }
+ * 
+ * Response:
+ * {
+ *   "success": boolean,
+ *   "sessionId": "string",
+ *   "state": "finalized",
+ *   "transcription": [...],
+ *   "fullText": "string",
+ *   "summary": object | null,
+ *   "statistics": {
+ *     "totalSegments": number,
+ *     "startTime": "string",
+ *     "endTime": "string",
+ *     "pauseCount": number,
+ *     "duration": "string"
+ *   }
+ * }
+ */
+router.post('/session/finalize', sessionController.finalizeSession);
+
+/**
  * POST /api/v1/chat
  * Endpoint para realizar consultas sobre la transcripción de la reunión actual
  * 

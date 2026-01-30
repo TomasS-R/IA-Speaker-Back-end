@@ -6,6 +6,7 @@ const enable_ai_summary = process.env.ENABLE_AI_SUMMARY === 'true';
 const enable_realtime_summary = process.env.ENABLE_REALTIME_SUMMARY === 'true';
 const real_time_summary_interval = parseInt(process.env.REALTIME_SUMMARY_INTERVAL || '60000'); // 60 segundos por defecto
 const ai_summary_endpoint = process.env.AI_SUMMARY_ENDPOINT || 'http://localhost:8000/summarize';
+const cors_origin = process.env.CORS_ORIGIN || '*';
 
 // Configuración de OpenAI
 const openai_api_key = process.env.OPENAI_API_KEY;
@@ -23,6 +24,7 @@ export default {
     enable_realtime_summary,
     real_time_summary_interval,
     ai_summary_endpoint,
+    cors_origin,
     openai_api_key,
     openai_base_url,
     openai_model,

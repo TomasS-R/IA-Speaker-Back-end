@@ -36,7 +36,7 @@ class ChatController {
 
             // Responder al cliente
             res.json({
-                answer: aiResponse.answer,
+                response: aiResponse.response,
                 sessionId: aiResponse.sessionId,
                 model: aiResponse.model,
                 tokensUsed: aiResponse.tokensUsed,

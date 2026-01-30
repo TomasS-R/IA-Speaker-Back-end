@@ -1,6 +1,7 @@
 import express from 'express';
 import http from 'http';
 import WebSocket from 'ws';
+import cors from 'cors';
 import config from './config/config.js';
 import apiRoutes from './routes/chat.routes.js';
 import transcriptionController from './controllers/transcription.controller.js';
@@ -22,6 +23,11 @@ class TranscriptionServer {
         this.server = http.createServer(this.app);
         
         // Configurar middleware Express
+        this.app.use(cors({
+            origin: config.cors_origin,
+            methods: ['GET', 'POST', 'OPTIONS'],
+            allowedHeaders: ['Content-Type', 'Authorization']
+        }));
         this.app.use(express.json());
         this.app.use(express.urlencoded({ extended: true }));
         

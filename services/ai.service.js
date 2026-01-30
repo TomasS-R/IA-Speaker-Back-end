@@ -85,7 +85,7 @@ class AIService {
             // Validar que hay transcripción disponible
             if (!transcriptionText || transcriptionText.length === 0) {
                 return {
-                    answer: 'Aún no hay transcripción disponible para esta sesión. Por favor, espera a que se genere contenido de audio.',
+                    response: 'Aún no hay transcripción disponible para esta sesión. Por favor, espera a que se genere contenido de audio.',
                     sessionId,
                     model: this.model,
                     tokensUsed: 0
@@ -163,7 +163,7 @@ class AIService {
             console.log(`[AI_SERVICE] Respuesta generada exitosamente (${tokensUsed} tokens)`);
 
             return {
-                answer,
+                response: answer,  // Renamed from answer to response
                 sessionId,
                 model: this.model,
                 tokensUsed

@@ -28,15 +28,17 @@ class TranscriptionController {
             sessionId = randomUUID();
             console.log('[WS] SessionId generado automáticamente:', sessionId);
             
-            // Crear nueva sesión automáticamente
+            // Crear nueva sesión automáticamente con estado 'active'
             transcriptionSessions.set(sessionId, {
                 transcriptionText: [],
                 startTime: new Date().toISOString(),
-                active: false,
-                createdAutomatically: true
+                state: 'active',
+                active: true,
+                createdAutomatically: true,
+                pauseCount: 0
             });
             
-            console.log(`[SESSION] Nueva sesión creada automáticamente: ${sessionId}`);
+            console.log(`[SESSION] Nueva sesión creada automáticamente: ${sessionId} (estado: active)`);
             
             // Enviar el sessionId generado al cliente inmediatamente
             ws.send(JSON.stringify({ 
@@ -56,9 +58,21 @@ class TranscriptionController {
                 return;
             }
             
-            // Validar que la sesin no esté ya activa
             const session = transcriptionSessions.get(sessionId);
-            if (session.active) {
+            
+            // Validar estado de la sesión
+            if (session.state === 'finalized') {
+                console.error('[WS] Error: Sesión finalizada, no se puede reconectar:', sessionId);
+                ws.send(JSON.stringify({ 
+                    type: 'error', 
+                    message: `Sesión ${sessionId} está finalizada. Crea una nueva sesión.` 
+                }));
+                ws.close(1008, 'Sesión finalizada');
+                return;
+            }
+            
+            // Validar que la sesión no esté ya activa en otra conexión
+            if (session.active && session.state === 'active') {
                 console.error('[WS] Error: Sesión ya está activa:', sessionId);
                 ws.send(JSON.stringify({ 
                     type: 'error', 
@@ -68,7 +82,23 @@ class TranscriptionController {
                 return;
             }
             
-            console.log(`[WS] Sesión ${sessionId} validada correctamente`);
+            // Permitir reconexión si está pausada
+            if (session.state === 'paused') {
+                session.state = 'active';
+                session.active = true;
+                session.resumeTime = new Date().toISOString();
+                console.log(`[WS] Sesión ${sessionId} reanudada desde estado pausado`);
+                console.log(`[WS] La sesión tiene ${session.transcriptionText.length} segmentos previos`);
+                
+                ws.send(JSON.stringify({ 
+                    type: 'session_resumed', 
+                    sessionId,
+                    message: 'Sesión reanudada exitosamente',
+                    previousSegments: session.transcriptionText.length
+                }));
+            } else {
+                console.log(`[WS] Sesión ${sessionId} validada correctamente`);
+            }
         }
 
         // Mantener referencia al contexto de la clase para usar en funciones locales
@@ -111,6 +141,7 @@ class TranscriptionController {
                 // Actualizar la sesión para marcarla como activa
                 const session = transcriptionSessions.get(sessionId);
                 if (session) {
+                    session.state = 'active';
                     session.active = true;
                     session.azureSdkSessionId = e.sessionId; // Guardar el ID de Azure SDK por referencia
                     console.log(`[SESSION] Sesión ${sessionId} marcada como activa`);
@@ -220,12 +251,13 @@ class TranscriptionController {
                 ws.send(JSON.stringify({ type: 'final_summary', summary }));
             }
             
-            // Marcar sesión como inactiva pero mantenerla disponible para consultas
+            // Marcar sesión como finalizada y limpiar recursos
             if (transcriptionSessions.has(sessionId)) {
                 const session = transcriptionSessions.get(sessionId);
+                session.state = 'finalized';
                 session.active = false;
                 session.endTime = new Date().toISOString();
-                console.log(`[SESSION] Sesión ${sessionId} finalizada y guardada para consultas`);
+                console.log(`[SESSION] Sesión ${sessionId} finalizada definitivamente`);
                 
                 // Limpiar historial de conversación del AI service para esta sesión
                 // Esto libera memoria ya que el contexto por evento no persiste entre sesiones
@@ -261,8 +293,30 @@ class TranscriptionController {
         });
 
         ws.on('close', async () => { 
-            console.log('[INFO] Cliente desconectado'); 
-            await finalizeTranscription(); 
+            console.log('[INFO] Cliente desconectado del WebSocket');
+            
+            // NO llamar a finalizeTranscription automáticamente
+            // Solo detener el reconocimiento actual y pausar la sesión
+            if (realtimeSummaryTimer) clearInterval(realtimeSummaryTimer);
+            if (recognizer) {
+                await new Promise(resolve => 
+                    recognizer.stopContinuousRecognitionAsync(() => resolve(), () => resolve())
+                );
+            }
+            if (pushStream) pushStream.close();
+            
+            // Marcar sesión como pausada (no finalizada)
+            if (transcriptionSessions.has(sessionId)) {
+                const session = transcriptionSessions.get(sessionId);
+                if (session.state === 'active') {
+                    session.state = 'paused';
+                    session.active = false;
+                    session.pauseTime = new Date().toISOString();
+                    session.pauseCount = (session.pauseCount || 0) + 1;
+                    console.log(`[SESSION] Sesión ${sessionId} pausada automáticamente (desconexión WS, pausa #${session.pauseCount})`);
+                    console.log(`[SESSION] La sesión mantiene ${session.transcriptionText.length} segmentos de transcripción`);
+                }
+            }
         });
         
         ws.on('error', (err) => console.error('Error WS:', err));
